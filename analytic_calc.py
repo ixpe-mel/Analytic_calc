@@ -12,7 +12,7 @@ from stingray import AveragedCrossspectrum
 from scipy.fft import fft, ifft
 
 
-
+import spin_phase_calculator as phase
 
 
 
@@ -73,7 +73,7 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
         u_1=list(EVENTS_DU1['U'])
         print(len(u_1))
         TIMES_DU1=list(EVENTS_DU1['TIME'])
-        print(len(TIMES_DU1))
+        
         PHI_DU1=list(EVENTS_DU1['PHI'])
      #Using lc to filter events over gti
 
@@ -84,8 +84,8 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
         events_1=[(index,value) for index,value in enumerate(EVENTS_DU1['TIME']) if value in filter_set_DU1]
         indicies_DU1=list([index for index, value in events_1])
         TIMES_DU1=[value for index,value in events_1]
-        
-        print(len(indicies_DU1))
+        #print('number of filtered events',len(TIMES_DU1))
+        #print(len(indicies_DU1))
 
         W_MOM_DU1=np.array([W_MOM_DU1[i] for i in indicies_DU1])
         PI_DU1=np.array([PI_DU1[i] for i in indicies_DU1])
@@ -122,7 +122,7 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
         events_2=[(index,value) for index,value in enumerate(EVENTS_DU2['TIME']) if value in filter_set_DU2]
         indicies_DU2=list([index for index, value in events_2])
         TIMES_DU2=[value for index,value in events_2]
-        
+        #print('number of filtered events',len(TIMES_DU2))
         W_MOM_DU2=np.array([W_MOM_DU2[i] for i in indicies_DU2])
         PI_DU2=np.array([PI_DU2[i] for i in indicies_DU2])
         q_2=np.array([q_2[i] for i in indicies_DU2])
@@ -158,12 +158,12 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
         events_3=[(index,value) for index,value in enumerate(EVENTS_DU3['TIME']) if value in filter_set_DU3]
         indicies_DU3=list([index for index, value in events_3])
         TIMES_DU3=[value for index,value in events_3]
-        
+        #print('number of filtered events',len(TIMES_DU3))
         W_MOM_DU3=np.array([W_MOM_DU3[i] for i in indicies_DU3])
         PI_DU3=np.array([PI_DU3[i] for i in indicies_DU3])
         q_3=np.array([q_3[i] for i in indicies_DU3])
         u_3=np.array([u_3[i] for i in indicies_DU3])
-        print(u_3)
+        #print(u_3)
     
         TIMES_12=np.concatenate((TIMES_DU1,TIMES_DU2))
 
@@ -179,7 +179,7 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
         
 
     #MRF UNWEIGHTED
-    with fits.open(response_dir+'/mrf/ixpe_d1_20170101_05.mrf') as hdu:
+    with fits.open(response_dir+'/mrf/ixpe_d1_20170101_alpha075_05.mrf') as hdu:
         SPECRESP_MRF_DU1=hdu[1].data
         Aeff_mu_E_DU1=SPECRESP_MRF_DU1['SPECRESP']
     #ARF
@@ -192,7 +192,7 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
 
 
     #ARF
-    with fits.open(response_dir+'/arf/ixpe_d1_20170101_05.arf') as hdu:
+    with fits.open(response_dir+'/arf/ixpe_d1_20170101_alpha075_05.arf') as hdu:
         SPECRESP_ARF_DU1=hdu[1].data
         Aeff_E_DU1=SPECRESP_ARF_DU1['SPECRESP']
         
@@ -211,13 +211,13 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
 
     
     #MRF
-    with fits.open(response_dir+'/mrf/ixpe_d2_20170101_05.mrf') as hdu:
+    with fits.open(response_dir+'/mrf/ixpe_d2_20170101_alpha075_05.mrf') as hdu:
         SPECRESP_MRF_DU2=hdu[1].data
         Aeff_mu_E_DU2=SPECRESP_MRF_DU2['SPECRESP']
         
         
     #ARF
-    with fits.open(response_dir+'/arf/ixpe_d2_20170101_05.arf') as hdu:
+    with fits.open(response_dir+'/arf/ixpe_d2_20170101_alpha075_05.arf') as hdu:
         SPECRESP_ARF_DU2=hdu[1].data
         Aeff_E_DU2=SPECRESP_ARF_DU2['SPECRESP']
         
@@ -225,11 +225,11 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
         
             #DU3 RESPONSE FILES
     #MRF
-    with fits.open(response_dir+'/mrf/ixpe_d3_20170101_05.mrf') as hdu:
+    with fits.open(response_dir+'/mrf/ixpe_d3_20170101_alpha075_05.mrf') as hdu:
         SPECRESP_MRF_DU3=hdu[1].data
         Aeff_mu_E_DU3=SPECRESP_MRF_DU3['SPECRESP']
     #ARF
-    with fits.open(response_dir+'/arf/ixpe_d3_20170101_05.arf') as hdu:
+    with fits.open(response_dir+'/arf/ixpe_d3_20170101_alpha075_05.arf') as hdu:
         SPECRESP_ARF_DU3=hdu[1].data
         Aeff_E_DU3=SPECRESP_ARF_DU3['SPECRESP']
         
@@ -243,7 +243,7 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
     # Define the parameters
     phase_bin_number = phase_bin_num # Number of pulse phase bins
     phase_minimum = 0  # Minimum normalised phase
-    phase_maximum = 1#2*np.pi#1  # Maximum normalised phase
+    phase_maximum = 1#1  # Maximum normalised phase
 
     bspace = np.linspace((phase_minimum), (phase_maximum), phase_bin_number + 1)
     phase_bin_list = [(bspace[i - 1], bspace[i]) for i in range(1, len(bspace))]
@@ -252,32 +252,22 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
     phase_plot=[np.mean(i) for i in phase_bin_list] #phase bin centers
     
     av_phase_err=[(i[1]-i[0])/2 for i  in phase_bin_list]
-    #av_phase_err=[y/2 for y in av_mod_err]
-    
+   
     #calculating phase for each event for each DU
 
     v=v
     v_dot=v_dot
     v_double_dot=v_double_dot
-    t_0=t_0#1.9393835*10**8
+    t_0=t_0
+    
+    phase_DU1=phase.phase_v_double_dot(v,v_dot,v_double_dot,np.array(TIMES_DU1),t_0)
+    
+    phase_DU2=phase.phase_v_double_dot(v,v_dot,v_double_dot,np.array(TIMES_DU2),t_0)
+    
+    phase_DU3=phase.phase_v_double_dot(v,v_dot,v_double_dot,np.array(TIMES_DU3),t_0)
     
 
-
-    def phase_v_double_dot(v,v_dot,v_double_dot,t,t_0):
-    #print(v_dot)
-        phi=( (v*(t-t_0)) + (1/2)*(v_dot)*(t-t_0)**2 + (1/6)*(v_double_dot)*(t-t_0)**3 )
-        phi=phi%1
-        return phi
-    
-
-
-    
-    phase_DU1=phase_v_double_dot(v,v_dot,v_double_dot,np.array(TIMES_DU1),t_0)
-    
-    phase_DU2=phase_v_double_dot(v,v_dot,v_double_dot,np.array(TIMES_DU2),t_0)
-    
-    phase_DU3=phase_v_double_dot(v,v_dot,v_double_dot,np.array(TIMES_DU3),t_0)
-    
+    #print('phase du1',phase_DU1[:10])
     
     PD_array=[]
     dPD_array=[]
@@ -290,9 +280,7 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
     C_gamma_array_12=[]
     C_gamma_array_3=[]
     
-    
-    
-    #phase_plot=[]
+
     
     for i in phase_bin_list:
         phase_min=i[0]
@@ -308,7 +296,7 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
         q_1_phase_cut=q_1[(phase_min<=phase_DU1) & (phase_DU1<=phase_max)]
         u_1_phase_cut=u_1[(phase_min<=phase_DU1) & (phase_DU1<=phase_max)]
                           
-                        
+        #print('number of event in phase bin',len(W_MOM_DU1_phase_cut))
         W_MOM_DU2_phase_cut=W_MOM_DU2[(phase_min<=phase_DU2) & (phase_DU2<=phase_max)]
         PI_DU2_phase_cut=PI_DU2[(phase_min<=phase_DU2) & (phase_DU2<=phase_max)]
         q_2_phase_cut=q_2[(phase_min<=phase_DU2) & (phase_DU2<=phase_max)]
@@ -329,11 +317,7 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
         Aeff_event_DU2=[Aeff_E_DU2[i-1] for i in PI_DU2_phase_cut]
         Aeff_event_DU3=[Aeff_E_DU3[i-1] for i in PI_DU3_phase_cut]
         
-        # just mue for analytic cacl
-        
-        #mu_DU1=Aeff_mu_event_DU1/Aeff_event_DU1
-        #mu_DU2=Aeff_mu_event_DU2/Aeff_event_DU2
-        #mu_DU3=Aeff_mu_event_DU3/Aeff_event_DU3
+
         
         #Settign weighting to 0
         W_MOM_DU1_phase_cut=np.array(list([1]*len(Aeff_event_DU1)))
@@ -342,13 +326,13 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
         
         #Calculating weighted Stokes
         #DU1
-        I_NEFF_1_phase_cut=np.sum(W_MOM_DU1_phase_cut/Aeff_event_DU1)
+        I_NEFF_1_phase_cut=np.sum(W_MOM_DU1_phase_cut)#/Aeff_event_DU1)
         dI_NEFF_1_sqrd_phase_cut=np.sum( (W_MOM_DU1_phase_cut/Aeff_event_DU1)**2 ) 
             #DU2
-        I_NEFF_2_phase_cut=np.sum(W_MOM_DU2_phase_cut/Aeff_event_DU2)
+        I_NEFF_2_phase_cut=np.sum(W_MOM_DU2_phase_cut)#/Aeff_event_DU2)
         dI_NEFF_2_sqrd_phase_cut=np.sum( (W_MOM_DU2_phase_cut/Aeff_event_DU2)**2 ) 
             #DU3
-        I_NEFF_3_phase_cut=np.sum(W_MOM_DU3_phase_cut/Aeff_event_DU3)
+        I_NEFF_3_phase_cut=np.sum(W_MOM_DU3_phase_cut)#/Aeff_event_DU3)
         dI_NEFF_3_sqrd_phase_cut=np.sum( (W_MOM_DU3_phase_cut/Aeff_event_DU3)**2 ) 
             #TOT
         dI_NEFF_TOT_sqrd_phase_cut=dI_NEFF_1_sqrd_phase_cut+dI_NEFF_2_sqrd_phase_cut+dI_NEFF_3_sqrd_phase_cut
@@ -358,18 +342,21 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
         C_gamma_array.append(I_NEFF_TOT_phase_cut)
 
         C_gamma_array_12.append(I_NEFF_1_phase_cut+I_NEFF_2_phase_cut) #NEW TEST
+        #print(I_NEFF_1_phase_cut+I_NEFF_2_phase_cut)
         C_gamma_array_3.append(I_NEFF_3_phase_cut)
+        #print(I_NEFF_3_phase_cut)
 
         # Stokes Q
 
             #DU1
-        Q_NEFF_1_phase_cut=np.sum( (W_MOM_DU1_phase_cut*q_1_phase_cut) / Aeff_mu_event_DU1)
+        Q_NEFF_1_phase_cut=np.sum( (W_MOM_DU1_phase_cut*q_1_phase_cut*Aeff_event_DU1)/ Aeff_mu_event_DU1)
+        #print('Q_NEFF_1_phase_cut',Q_NEFF_1_phase_cut)
         dQ_NEFF_1_sqrd_phase_cut=np.sum( ( (W_MOM_DU1_phase_cut*q_1_phase_cut)/Aeff_event_DU1 )**2 )
             #DU2
-        Q_NEFF_2_phase_cut=np.sum( (W_MOM_DU2_phase_cut*q_2_phase_cut) / Aeff_mu_event_DU2)
+        Q_NEFF_2_phase_cut=np.sum( (W_MOM_DU2_phase_cut*q_2_phase_cut*Aeff_event_DU2) / Aeff_mu_event_DU2)
         dQ_NEFF_2_sqrd_phase_cut=np.sum( ( (W_MOM_DU2_phase_cut*q_2_phase_cut)/Aeff_event_DU2 )**2 )
             #DU3
-        Q_NEFF_3_phase_cut=np.sum( (W_MOM_DU3_phase_cut*q_3_phase_cut) / Aeff_mu_event_DU3)
+        Q_NEFF_3_phase_cut=np.sum( (W_MOM_DU3_phase_cut*q_3_phase_cut*Aeff_event_DU3)/ Aeff_mu_event_DU3)
         dQ_NEFF_3_sqrd_phase_cut=np.sum( ( (W_MOM_DU3_phase_cut*q_3_phase_cut)/Aeff_event_DU3 )**2 )
             #TOT
             
@@ -383,13 +370,13 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
 
        # Stokes U 
             #DU1
-        U_NEFF_1_phase_cut=np.sum( (W_MOM_DU1_phase_cut*u_1_phase_cut) / Aeff_mu_event_DU1)
+        U_NEFF_1_phase_cut=np.sum( (W_MOM_DU1_phase_cut*u_1_phase_cut*Aeff_event_DU1) / Aeff_mu_event_DU1)
         dU_NEFF_1_sqrd_phase_cut=np.sum( ( (W_MOM_DU1_phase_cut*u_1_phase_cut)/Aeff_event_DU1 )**2 )
             #DU2
-        U_NEFF_2_phase_cut=np.sum( (W_MOM_DU2_phase_cut*u_2_phase_cut) / Aeff_mu_event_DU2)
+        U_NEFF_2_phase_cut=np.sum( (W_MOM_DU2_phase_cut*u_2_phase_cut*Aeff_event_DU2) / Aeff_mu_event_DU2)
         dU_NEFF_2_sqrd_phase_cut=np.sum( ( (W_MOM_DU2_phase_cut*u_2_phase_cut)/Aeff_event_DU2 )**2 )
             #DU3
-        U_NEFF_3_phase_cut=np.sum( (W_MOM_DU3_phase_cut*u_3_phase_cut) / Aeff_mu_event_DU3)
+        U_NEFF_3_phase_cut=np.sum( (W_MOM_DU3_phase_cut*u_3_phase_cut*Aeff_event_DU3) / Aeff_mu_event_DU3)
         dU_NEFF_3_sqrd_phase_cut=np.sum( ( (W_MOM_DU3_phase_cut*u_3_phase_cut)/Aeff_event_DU3 )**2 )
         
         #TOT
@@ -435,64 +422,74 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
     plt.ylabel('PD')
     plt.show()
 
+    PA_degrees=[np.degrees(i) for i in PA_array]
     plt.figure()
-    plt.plot(phase_plot,PA_array,'.')
+    plt.plot(phase_plot,PA_degrees,'.')
     plt.ylabel('PA')
     plt.show()
 
-
-
-    #Finding the fudge factor
-    #Taking the fourier transform of I(gamma)
-
-    I_FT=fft(C_gamma_array)
-    n=len(C_gamma_array)
-    fft_magnitude=np.abs(I_FT)/n
-    print('fft magnitude',fft_magnitude)
-    plt.figure()
-    plt.xscale('log')
-    plt.yscale('log')
-    plt.plot(phase_plot,fft_magnitude)
-    plt.show()
 
     T=1/v
 
     #Converting pulse phase to time for fourier products
     pulse_phase_time_convert=[pp*T for pp in phase_plot]
-
-    
+    #phase_plot=pulse_phase_time_convert
+    #phase_plot=[pp for pp in pulse_phase_time_convert]
     #Analytic calc
-    #Ref lightcurve
-    #lc_ref=Lightcurve(phase_plot,C_gamma_array)
-
+   
     lc_ref_3=Lightcurve(phase_plot,C_gamma_array_3)
-    #lc_ref_3
-    lc_ref_3_pf_convert=Lightcurve(pulse_phase_time_convert,C_gamma_array_3)
-    lc_3=Lightcurve.make_lightcurve(EVENTS_DU3['TIME'],dt=1/64,gti=GTI_master)
-    lc_12=Lightcurve.make_lightcurve(TIMES_12,dt=1/64,gti=GTI_master)
+    plt.figure()
+    plt.title('lightcurve 3')
+    plt.plot(lc_ref_3.time,lc_ref_3.counts)
+    plt.show()
 
-    avg_cs = AveragedCrossspectrum.from_lightcurve(lc_12,lc_3,16,norm='frac')
-    av_power_norm_real=avg_cs.power.real[(fmin<=avg_cs.freq) & (avg_cs.freq<=fmax)].mean()
+    lc_ref_3_time_convert=Lightcurve(pulse_phase_time_convert,C_gamma_array_3)
+   
+    plt.figure()
+    plt.title('lightcurve 3 time convert')
+    plt.plot(lc_ref_3_time_convert.time,lc_ref_3_time_convert.counts)
+    plt.show()
+    #print(np.mean(C_gamma_array_3))
+    #print(np.mean(C_gamma_array))
+    c_sum=np.sum(C_gamma_array)
+    #print('c sum',c_sum)
+    #c_sum_3=np.sum(C_gamma_array_3)
+    #print('c sum 3',c_sum_3)
 
-    norm_usual=(np.sqrt((fmax-fmin))/np.sqrt(av_power_norm_real))
-
-
-
-    #plt.figure()
-    #plt.plot(lc_ref_3.time,lc_ref_3.counts)
-    #plt.show()
-    #plt.figure()
-    #plt.plot(lc_ref_3_2dec.time,lc_ref_3_2dec.counts)
-    #plt.show()
-
-    c_ft=fft(C_gamma_array)
-    #c_ft_3=fft(C_gamma_array_3)
     
-    ref_1_mag=np.abs(c_ft[0])
-    #ref_1_mag_3=np.abs(c_ft_3[0])
-    #print('ref 1 mag',ref_1_mag)
-    norm=np.array(1/np.array(np.mean(C_gamma_array))*np.array(ref_1_mag))
+
+
+    norm=np.array(1/np.array(np.mean(C_gamma_array))*np.array(c_sum))
+    #norm_3=np.array(1/np.array(np.mean(C_gamma_array_3))*np.array(c_sum_3))
     #print('norm',norm)
+    #print('norm 3',norm_3)
+    
+    lc_ref_3_ps=Powerspectrum.from_lightcurve(lc_ref_3,norm='frac')
+    lc_ref_3_ps_time_convert=Powerspectrum.from_lightcurve(lc_ref_3_time_convert,norm='frac')
+    #print('lc ref 3 time converyt freq',lc_ref_3_ps_time_convert.freq)
+    #print('lc ref 3 freq',lc_ref_3_ps.freq)
+    lc_ref_3_freqcut=lc_ref_3_ps.power[(fmin<=lc_ref_3_ps.freq) & (lc_ref_3_ps.freq<=fmax)]
+    lc_ref_3_ps_time_convert_freqcut=lc_ref_3_ps_time_convert.power[(fmin<=lc_ref_3_ps_time_convert.freq) & (lc_ref_3_ps_time_convert.freq<=fmax)]
+    print('lc ref 3 freq cut',lc_ref_3_ps_time_convert_freqcut)
+    #print(lc_ref_3_freqcut)
+
+    plt.figure()
+    plt.title('power spectrum 3')
+    plt.plot(lc_ref_3_ps.freq,lc_ref_3_ps.power.real)
+    plt.xscale('log')
+    plt.yscale('log')
+    plt.show()
+
+    
+    #norm_new=1/np.sqrt(lc_ref_3_ps.power.real[0])
+    #print('norm new',norm_new)
+    print('norm orig',norm)
+
+    
+    norm_usual=(np.sqrt(fmax-fmin))/(np.sqrt(lc_ref_3_ps_time_convert_freqcut))
+    print(norm_usual)
+    #print('norm',norm)
+
     #norm_3=np.array(1/np.array(np.mean(C_gamma_array_12))*np.array(ref_1_mag_3))
     #print('norm 3',norm_3)
     #norm_123=np.array(1/np.array(np.mean(C_gamma_array_12))*np.array(ref_1_mag))
@@ -504,120 +501,52 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
     mod_angle_bin_list=enumerate(mod_angle_bin_list,1)
 
 
-
+    
     #cs_mean=[]
     #cs_pco_arr=[]
     cs_12_3_mean=[]
-    cs_dc_12_arr=[]
+    cs_12_3_time_convert_real=[]
+    cs_12_3_time_convert_imag=[]
+    cs_12_3_0=[]
+    #cs_dc_12_arr=[]
     #I_ps_av_pf_convert_arr=[]
     I_ps_arr=[]
     for i in mod_angle_bin_list:
 
         mod_mid=np.mean(i[1])
 
-        mod_min=i[1][0]
-        mod_max=i[1][1]
+        #mod_min=i[1][0]
+        #mod_max=i[1][1]
 
-        TIMES_12_BIN = TIMES_12[(mod_min <= PHI_DU12) & (PHI_DU12 <= mod_max)]
-        
-        lc_12_bin=Lightcurve.make_lightcurve(TIMES_12_BIN,dt=1/64,gti=GTI_master)
-
-        #cs_Pco=AveragedCrossspectrum.from_lightcurve(lc_12_bin,lc_3,16,norm='frac')
-        #cs_Pco_mean=cs_Pco.power[(fmin<=cs_Pco.freq) & (cs_Pco.freq<=fmax)].mean()
-        #cs_pco_arr.append(cs_Pco_mean)
-        #Analytic countrate according to modulation function
-        #dc= np.array(C_gamma_array) * (mod_angle_bin_width/np.pi) * ( 1 + ( (0.3*PD_array) * (np.cos((2*PA_array)-(2*mod_mid))) ))
-        #plt.figure()
-        #plt.title('Pco')
-        #plt.xscale('log')
-        #plt.yscale('log')
-        #plt.plot(cs_Pco.freq,cs_Pco.power,'.')
-        #plt.show
         dc_12= np.array(C_gamma_array_12) * (mod_angle_bin_width/np.pi) * ( 1 + ( (0.3*PD_array) * (np.cos((2*PA_array)-(2*mod_mid))) ))
-
-
-
         I_lc_12=Lightcurve(phase_plot,dc_12)
-        #dc_lc_12_phase_convert=Lightcurve(pulse_phase_time_convert,dc_12)
-        #plt.figure()
-        #plt.plot(I_lc_12.time,I_lc_12.counts)
-        #plt.title('not converted')
-        #plt.show()
-        #lc_sub=Lightcurve(phase_plot,dc)
-        I_lc=Lightcurve(phase_plot,C_gamma_array)
-        I_lc_pf_convert=Lightcurve(pulse_phase_time_convert,C_gamma_array)
-
         
-        #plt.figure()
-        #plt.plot(dc_lc_12_phase_convert.time,dc_lc_12_phase_convert.counts)
-        #plt.title('converted')
-        #plt.show()
-        
-        
-        I_ps=Powerspectrum.from_lightcurve(I_lc,norm='frac')
-        #print('I_ps',I_ps.power)
-        I_ps_av=I_ps.power.mean()
-        I_ps_arr.append(I_ps_av)
-
-
-        #I_ps_pf_convert=Powerspectrum.from_lightcurve(I_lc_pf_convert,norm='frac')
-        #I_ps_av_pf_convert=I_ps_pf_convert.power[(fmin<=I_ps_pf_convert.freq) & (I_ps_pf_convert.freq<=fmax)].mean()
-        #I_ps_av_pf_convert_arr.append(I_ps_av_pf_convert)
-
-
-        #cs=Crossspectrum.from_lightcurve(lc_sub,lc_ref,norm='frac')
-        #cs_mean.append(np.mean(cs.power))
-
-
-        cs_12_3=Crossspectrum.from_lightcurve(I_lc_12,lc_ref_3,norm='frac')
-        cs_12_3_mean.append(np.mean(cs_12_3.power))
-        #print('cs 12 3 mean',np.mean(cs_12_3.power))
-
-       # cs_dc_12_convert=Crossspectrum.from_lightcurve(dc_lc_12_phase_convert,lc_ref_3_pf_convert,norm='frac')
-       # cs_dc_12_convert_mean=cs_dc_12_convert.power[(fmin<=cs_dc_12_convert.freq) & (cs_dc_12_convert.freq<=fmax)].mean()
-        #print('cs dc 12 convert mean',cs_dc_12_convert_mean)
-        #cs_dc_12_arr.append(cs_dc_12_convert_mean)
-
-
-        #plt.figure()
-        #plt.plot(cs_12_3.freq,cs_12_3.power,'.')
-        #plt.title('not converted')
-        #plt.xscale('log')
-        #plt.axvline(x=fmin)
-        #plt.axvline(x=fmax)
-        #plt.yscale('log')
-        #plt.show()
-
-        #plt.figure()
-        #plt.plot(cs_dc_12_convert.freq,cs_dc_12_convert.power,'.')
-        #plt.title('converted')
-        #plt.axvline(x=fmin)
-        #plt.axvline(x=fmax)
-        #plt.xscale('log')
-        #plt.yscale('log')
-        #plt.show()
-
-        #print('cs power',cs.power)
-        #print('cs freq',cs.freq)
-        
-        #print('cs mean',np.mean(cs.power))
-
-
-    mod_G_2dec=[np.sqrt(i.real**2 + i.imag**2) for i in cs_dc_12_arr]
-    rms_2dec=np.array(mod_G_2dec)*norm
-
-
-
-    I_rms=[i*norm for i in I_ps_arr]
-    #I_rms_pf_convert=[i*norm for i in I_ps_av_pf_convert_arr]
-
-    #mod_G_pco=[np.sqrt(i.real**2 + i.imag**2) for i in cs_pco_arr]
-    #rms_pco=np.array(mod_G_pco)*norm_usual
-    #print('I rms ps convert',I_rms_pf_convert)
+        I_lc_12_timeconvert=Lightcurve(pulse_phase_time_convert,dc_12)
     
-    mod_G_12_3=[np.sqrt(i.real**2 + i.imag**2) for i in cs_12_3_mean]
-    rms_12_3=np.array(mod_G_12_3)*norm
+        cs_12_3_time_convert=Crossspectrum.from_lightcurve(I_lc_12_timeconvert,lc_ref_3_time_convert,norm='frac')
+        cs_12_3=Crossspectrum.from_lightcurve(I_lc_12,lc_ref_3,norm='frac')
+        
+        cs_12_3_freqcut_real=cs_12_3_time_convert.power.real[(fmin<=cs_12_3_time_convert.freq) & (cs_12_3_time_convert.freq<=fmax)].mean()
+        cs_12_3_time_convert_real.append(cs_12_3_freqcut_real)
+        cs_12_3_freqcut_imag=cs_12_3_time_convert.power.imag[(fmin<=cs_12_3_time_convert.freq) & (cs_12_3_time_convert.freq<=fmax)].mean()
+        cs_12_3_time_convert_imag.append(cs_12_3_freqcut_imag)
+        
+        cs_12_3_mean.append(np.mean(cs_12_3.power))
+        #cs_12_3_0.append(complex(cs_12_3.power.real[0],cs_12_3.power.imag[0]))
+       
 
+    mod_G_12_3_time_convert=[np.sqrt(i.real**2 + i.imag**2) for i,j in zip(cs_12_3_time_convert_real,cs_12_3_time_convert_imag)]
+    mod_G_12_3=[np.sqrt(i.real**2 + i.imag**2) for i in cs_12_3_mean]
+    #mod_G_12_3_0=[np.sqrt(i.real**2 + i.imag**2) for i in cs_12_3_0]
+    #sqrt_G_12_3_0=[np.sqrt(i) for i in mod_G_12_3_0]
+    #print('mod G 123',mod_G_12_3)
+    #print('mod G 123 0',mod_G_12_3_0)
+    #print('sqrt G 123 0',sqrt_G_12_3_0)
+    rms_12_3_time_convert=np.array(mod_G_12_3_time_convert)*norm_usual
+    rms_12_3=np.array(mod_G_12_3)*norm
+    #rms_12_3_0=np.array(mod_G_12_3_0)*norm
+    #rms_12_3_0_sqrt=np.array(sqrt_G_12_3_0)*norm
+    #print('rms 123 0 sqrt',rms_12_3_0_sqrt)
     #modulus_G=[np.abs(g) for g in cs_mean]
     #print('modulus G',modulus_G)
     #rms=np.array(modulus_G)*norm 
@@ -629,27 +558,22 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
     atan2_vec=np.vectorize(math.atan2)
     phase = [(atan2_vec(i.imag,i.real))/(2*np.pi) for i in cs_12_3_mean]
 
-   # print('I_rms',I_rms)
-    #print(rms)
-    #print(phase)
-   # print(norm)
-    #print(norm_123)
-    #root2_rms123=[np.sqrt(2)*i for i in rms_12_3]
-    #root2_I_rms=[np.sqrt(2)*i for i in I_rms]
+
+    print('rms 123',rms_12_3)
+    #print('rms 123 0',rms_12_3_0)
+    #print(np.shape(rms_12_3))
     plt.figure()
     plt.title('rms')
-    #plt.plot(mod_angle_bin_midpoint,rms_2dec,'.',label='rms_2dec')
-    plt.plot(mod_angle_bin_midpoint,rms_12_3,'o',label='rms123')
-    #plt.plot(mod_angle_bin_midpoint,rms_pco,'.',label='rms_pco')
-    #plt.plot(mod_angle_bin_midpoint,rms,'.',label='rms')
-    #plt.plot(mod_angle_bin_midpoint,root2_rms123,'.',label='root2_rms123')
-    #plt.plot(mod_angle_bin_midpoint,root2_I_rms,'.',label='root2_I_rms')
-   # plt.plot(mod_angle_bin_midpoint,rms_123_new_norm,'.',label='rms_123_new_norm')
-    #plt.plot(mod_angle_bin_midpoint,I_rms,'.',label='I_rms')
-    #plt.plot(mod_angle_bin_midpoint,I_rms,'.',label='I_rms')
-    #plt.plot(mod_angle_bin_midpoint,I_rms_pf_convert,'.',label='I_rms_pf_convert')
+    #plt.legend()
+    plt.plot(mod_angle_bin_midpoint,rms_12_3,'.',label='rms123')
     plt.legend()
     plt.show()
+    plt.figure()
+    plt.plot(mod_angle_bin_midpoint,rms_12_3_time_convert,'.',label='rms123 time convert')
+    plt.show()
+
+
+    #plt.show()
     plt.figure()
     plt.title('phase')
     plt.plot(mod_angle_bin_midpoint,phase,'.')
@@ -679,7 +603,7 @@ def Analytic_model_rms_phase(source_name,ixpe_event_file_DU1,
     #plt.show()
     
     #analytic_saveout=np.array([rms,phase])
-    analytic_saveout=np.array(tuple(zip(phase_plot, av_phase_err, PD_array, dPD_array, PA_array, dPA_array,mod_angle_bin_midpoint,phase,rms_12_3)))
+    analytic_saveout=np.array(tuple(zip(phase_plot, av_phase_err, PD_array, dPD_array, PA_array, dPA_array,mod_angle_bin_midpoint,phase,rms_12_3,rms_12_3_time_convert)))
     np.savetxt(f'/home/c2032014/Analytic_calculation/{source_name}_analytic_calc.txt',analytic_saveout)
 
     
